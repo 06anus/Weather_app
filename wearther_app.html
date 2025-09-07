@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Simple Weather App</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: linear-gradient(to right, #6dd5fa, #2980b9);
+      color: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      padding: 0 20px;
+    }
+    .weather-app {
+      background: rgba(0, 0, 0, 0.4);
+      padding: 30px 40px;
+      border-radius: 12px;
+      max-width: 400px;
+      width: 100%;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+      text-align: center;
+    }
+    h1 {
+      margin-bottom: 20px;
+      font-weight: 700;
+    }
+    input[type="text"] {
+      width: 80%;
+      padding: 10px 15px;
+      border-radius: 6px;
+      border: none;
+      font-size: 16px;
+      margin-bottom: 15px;
+      outline: none;
+    }
+    button {
+      padding: 10px 20px;
+      border-radius: 6px;
+      border: none;
+      background-color: #3498db;
+      color: white;
+      font-size: 16px;
+      cursor: pointer;
+      transition: background-color 0.3s ease;
+    }
+    button:hover {
+      background-color: #2980b9;
+    }
+    .weather-result {
+      margin-top: 25px;
+      text-align: left;
+      
+      
+    }
+    .weather-result img {
+      vertical-align: middle;
+      margin-right: 10px;
+    }
+    .error {
+      margin-top: 20px;
+      color: #ff6b6b;
+      font-weight: 600;
+    }
+  </style>
+</head>
+<body>
+  <div class="weather-app">
+    <h1>Weather App</h1>
+    <input type="text" id="cityInput" placeholder="Enter city name" />
+    <button id="getWeatherBtn">Get Weather</button>
+    <div class="weather-result" id="weatherResult"></div>
+    <div class="error" id="errorMsg"></div>
+  </div>
+
+  <script>
+    const apiKey = '58dcfb1a931b48aeac254347250709';
+    const getWeatherBtn = document.getElementById('getWeatherBtn');
+    const cityInput = document.getElementById('cityInput');
+    const weatherResult = document.getElementById('weatherResult');
+    const errorMsg = document.getElementById('errorMsg');
+
+    getWeatherBtn.addEventListener('click', () => {
+      const city = cityInput.value.trim();
+      if (!city) {
+        errorMsg.textContent = 'Please enter a city name.';
+        weatherResult.innerHTML = '';
+        return;
+      }
+      errorMsg.textContent = '';
+      weatherResult.innerHTML = 'Loading...';
+
+      fetch(`http://api.weatherapi.com/v1/current.json?key=${apiKey}&q=${encodeURIComponent(city)}&aqi=yes`)
+        .then(response => {
+          if (!response.ok) {
+            throw new Error('City not found or API error');
+          }
+          return response.json();
+        })
+        .then(data => {
+          // Build weather display
+          const location = data.location;
+          const current = data.current;
+          weatherResult.innerHTML = `
+            <h2>${location.name}, ${location.region}, ${location.country}</h2>
+            <p><img src="https:${current.condition.icon}" alt="${current.condition.text}" /> ${current.condition.text}</p>
+            <p><strong>Temperature:</strong> ${current.temp_c} °C / ${current.temp_f} °F</p>
+            <p><strong>Feels Like:</strong> ${current.feelslike_c} °C / ${current.feelslike_f} °F</p>
+            <p><strong>Humidity:</strong> ${current.humidity}%</p>
+            <p><strong>Wind:</strong> ${current.wind_kph} kph (${current.wind_dir})</p>
+            <p><strong>Air Quality Index (AQI):</strong> ${data.current.air_quality ? Math.round(data.current.air_quality['us-epa-index']) : 'N/A'}</p>
+          `;
+        })
+        .catch(err => {
+          weatherResult.innerHTML = '';
+          errorMsg.textContent = err.message;
+        });
+    });
+
+    // Optional: allow pressing Enter key to trigger search
+    cityInput.addEventListener('keyup', (e) => {
+      if (e.key === 'Enter') {
+        getWeatherBtn.click();
+      }
+    });
+  </script>
+</body>
+</html>
